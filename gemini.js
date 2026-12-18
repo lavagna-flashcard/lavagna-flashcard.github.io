@@ -107,13 +107,27 @@ async function chiamaGemini({ parti, sistema, schema = null, strumenti = null, e
   }
   const modelli = [info.principale, info.riserva, info.leggero].filter((m, i, a) => m && a.indexOf(m) === i);
   let ultimo = null;
-  for (const modello of modelli) {
+  for (let i = 0; i < modelli.length; i++) {
+    const modello = modelli[i];
+    // tempo massimo per ogni modello: se Google si "incanta", passo al successivo (più veloce)
+    const ultimoModello = i === modelli.length - 1;
+    const tempo = ultimoModello ? 150e3 : 70e3;
+    const mio = new AbortController();
+    let scaduto = false;
+    const timer = setTimeout(() => { scaduto = true; mio.abort(); }, tempo);
+    const passa = () => mio.abort();
+    if (segnale) { if (segnale.aborted) mio.abort(); else segnale.addEventListener("abort", passa, { once: true }); }
     try {
-      return await conModello(modello, chiave, { parti, sistema, schema, strumenti, extra, segnale });
+      return await conModello(modello, chiave, { parti, sistema, schema, strumenti, extra, segnale: mio.signal });
     } catch (e) {
+      if (e.tipo === "annullato" && scaduto) e = new ErroreIA("lento", "Google ci sta mettendo troppo. Riprova tra poco, oppure con meno pagine o meno carte.");
       ultimo = e;
-      if (!["limite", "modello", "server"].includes(e.tipo)) throw e;
+      if (!["limite", "modello", "server", "lento"].includes(e.tipo)) throw e;
       if (e.tipo === "limite") fase("Limite raggiunto: provo con un altro modello di Google…");
+      if (e.tipo === "lento") fase("Google è lento: provo con un modello più veloce…");
+    } finally {
+      clearTimeout(timer);
+      if (segnale) segnale.removeEventListener("abort", passa);
     }
   }
   throw ultimo;
@@ -129,6 +143,8 @@ async function conModello(modello, chiave, { parti, sistema, schema, strumenti, 
     if (schema && livello <= 1) { config.responseMimeType = "application/json"; config.responseSchema = schema; }
     else if (schema && livello === 2) config.responseMimeType = "application/json";
     if (livello === 0) Object.assign(config, extra);
+    // livello 1: modelli che non conoscono "thinkingLevel" (es. 2.5) → spengo il "ragionamento" lungo
+    else if (livello === 1 && extra.thinkingConfig) config.thinkingConfig = { thinkingBudget: /pro/.test(modello) ? 128 : 0 };
     const corpo = { contents: [{ role: "user", parts: parti }], generationConfig: config };
     if (sistema) corpo.systemInstruction = { parts: [{ text: sistema }] };
     if (strumenti) corpo.tools = strumenti;
