@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2b25">
+  <meta name="description" content="Carte da ripassare: domanda davanti, risposta dietro.">
+  <title>Flashcard</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icona-192.png">
+  <link rel="apple-touch-icon" href="icona-192.png">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <!-- Il "gesso": rende i bordi delle scritte un po' sgranati, come sulla lavagna -->
+  <svg class="nascosto" aria-hidden="true" focusable="false">
+    <filter id="gesso" x="-4%" y="-12%" width="108%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="grana"/>
+      <feColorMatrix in="grana" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 1.85" result="buchi"/>
+      <feComposite in="SourceGraphic" in2="buchi" operator="in" result="granoso"/>
+      <feDisplacementMap in="granoso" in2="grana" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <header class="testata">
+    <h1 class="gesso" id="titolo">Flashcard</h1>
+    <button class="tondo" id="apri-impostazioni" aria-label="Impostazioni">
+      <svg class="icona" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <main id="contenuto">
+    <!-- RIPASSA: si sceglie cosa ripassare -->
+    <section class="vista" id="v-ripassa" data-titolo="Ripassa">
+      <div id="ripassa-serie"></div>
+      <div id="ripassa-scelta"></div>
+    </section>
+
+    <!-- MAZZI: si creano e si modificano -->
+    <section class="vista" id="v-mazzi" data-titolo="I tuoi mazzi" hidden>
+      <div id="elenco-mazzi"></div>
+      <button class="bottone pieno" id="nuovo-mazzo">
+        <svg class="icona" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Nuovo mazzo
+      </button>
+    </section>
+
+    <!-- UN MAZZO: le sue carte -->
+    <section class="vista" id="v-mazzo" data-titolo="Mazzo" hidden>
+      <button class="indietro" data-vai="mazzi">
+        <svg class="icona" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg> Mazzi
+      </button>
+      <div id="mazzo-testa"></div>
+      <div class="fila">
+        <button class="bottone" id="nuova-carta"><svg class="icona" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Carta</button>
+        <button class="bottone" id="incolla-carte"><svg class="icona" viewBox="0 0 24 24"><path d="M8 4h8v3H8zM6 6H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1M8 12h8M8 16h5"/></svg> Incolla lista</button>
+      </div>
+      <input class="campo cerca" id="cerca-carte" type="search" placeholder="Cerca tra le carte" aria-label="Cerca tra le carte" hidden>
+      <ul class="elenco-carte" id="elenco-carte"></ul>
+    </section>
+
+    <!-- STUDIO: il ripasso vero e proprio -->
+    <section class="vista studio" id="v-studio" hidden>
+      <div class="studio-testa">
+        <button class="tondo" id="chiudi-studio" aria-label="Interrompi il ripasso">
+          <svg class="icona" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="avanzamento" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="100"><span id="barra-studio"></span></div>
+        <span class="conta" id="conta-studio"></span>
+      </div>
+      <div class="tavolo">
+        <div class="etichetta-swipe sinistra" aria-hidden="true">Difficile</div>
+        <div class="etichetta-swipe destra" aria-hidden="true">Facile</div>
+        <button class="carta-gira" id="carta" aria-live="polite">
+          <span class="faccia davanti"><small class="lato">Domanda</small><span class="testo" id="fronte"></span></span>
+          <span class="faccia dietro"><small class="lato">Risposta</small><span class="testo" id="retro"></span><span class="ricorda" id="ricorda-fronte"></span></span>
+        </button>
+      </div>
+      <p class="suggerimento" id="suggerimento">Pensa alla risposta, poi tocca la carta per girarla</p>
+      <div class="voti" id="voti" hidden>
+        <button class="voto difficile" data-voto="1"><b>Difficile</b><small id="dopo-1"></small></button>
+        <button class="voto cosi" data-voto="2"><b>Così così</b><small id="dopo-2"></small></button>
+        <button class="voto facile" data-voto="3"><b>Facile</b><small id="dopo-3"></small></button>
+      </div>
+    </section>
+
+    <!-- FINE DEL RIPASSO -->
+    <section class="vista" id="v-fine" hidden>
+      <div class="cancellino" aria-hidden="true"></div>
+      <div id="fine-contenuto"></div>
+    </section>
+
+    <!-- PROGRESSI -->
+    <section class="vista" id="v-progressi" data-titolo="Progressi" hidden>
+      <div id="progressi-contenuto"></div>
+    </section>
+
+    <!-- IMPOSTAZIONI -->
+    <section class="vista" id="v-impostazioni" data-titolo="Impostazioni" hidden>
+      <div class="riquadro">
+        <h2 class="gesso">Ripasso</h2>
+        <label class="riga-campo" for="nuove-al-giorno">
+          <span>Carte nuove al giorno<small class="tenue">Quante carte mai viste entrano ogni giorno nel ripasso</small></span>
+          <input class="campo numero" id="nuove-al-giorno" type="number" min="1" max="200" inputmode="numeric">
+        </label>
+      </div>
+      <div class="riquadro">
+        <h2 class="gesso">Copia di sicurezza</h2>
+        <p class="tenue">Le carte stanno solo su questo telefono. Ogni tanto salva una copia: serve se cambi telefono o se cancelli i dati di Chrome.</p>
+        <button class="bottone pieno" id="salva-copia">
+          <svg class="icona" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Salva una copia
+        </button>
+        <label class="bottone file">
+          <svg class="icona" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg> Ripristina da una copia
+          <input type="file" id="ripristina-copia" accept=".json,application/json" class="nascosto">
+        </label>
+      </div>
+      <div class="riquadro pericolo">
+        <h2 class="gesso">Ricomincia da zero</h2>
+        <p class="tenue">Cancella tutti i mazzi, le carte e i progressi da questo telefono.</p>
+        <button class="bottone rosso" id="cancella-tutto">Cancella tutto</button>
+      </div>
+      <p class="tenue centro piccolo">Flashcard · versione 1</p>
+    </section>
+  </main>
+
+  <!-- La mensola della lavagna, con i tre gessetti per spostarsi -->
+  <nav class="mensola" id="mensola" aria-label="Sezioni">
+    <button data-vai="mazzi"><svg class="icona" viewBox="0 0 24 24"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></svg><span>Mazzi</span></button>
+    <button data-vai="ripassa" class="grande"><svg class="icona" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></svg><span>Ripassa</span><i class="bollino" id="bollino" hidden></i></button>
+    <button data-vai="progressi"><svg class="icona" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progressi</span></button>
+  </nav>
+
+  <!-- Finestre per scrivere e per confermare -->
+  <dialog id="finestra" class="finestra">
+    <form method="dialog" id="finestra-modulo">
+      <h2 class="gesso" id="finestra-titolo" tabindex="-1"></h2>
+      <div id="finestra-corpo"></div>
+      <div class="fila finestra-tasti">
+        <button class="bottone" value="annulla" id="finestra-annulla" formnovalidate>Annulla</button>
+        <button class="bottone pieno" value="ok" id="finestra-ok">OK</button>
+      </div>
+      <button class="bottone" value="altro" id="finestra-altro" hidden></button>
+    </form>
+  </dialog>
+
+  <div class="avviso" id="avviso" role="status" aria-live="polite"></div>
+
+  <script src="dati.js?v=1"></script>
+  <script src="ripasso.js?v=1"></script>
+  <script src="mazzi.js?v=1"></script>
+  <script src="studio.js?v=1"></script>
+  <script src="progressi.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
