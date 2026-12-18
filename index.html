@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1d2b25">
-  <meta name="description" content="Carte da ripassare: domanda davanti, risposta dietro.">
+  <meta name="description" content="Carte da ripassare create da foto, PDF, libri e video.">
   <title>Flashcard</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icona-192.png">
   <link rel="apple-touch-icon" href="icona-192.png">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <!-- Il "gesso": rende i bordi delle scritte un po' sgranati, come sulla lavagna -->
@@ -39,8 +39,11 @@
     <!-- MAZZI: si creano e si modificano -->
     <section class="vista" id="v-mazzi" data-titolo="I tuoi mazzi" hidden>
       <div id="elenco-mazzi"></div>
-      <button class="bottone pieno" id="nuovo-mazzo">
-        <svg class="icona" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Nuovo mazzo
+      <button class="bottone pieno grosso" data-vai="crea">
+        <svg class="icona" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg> Crea un mazzo
+      </button>
+      <button class="bottone" id="nuovo-mazzo">
+        <svg class="icona" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Mazzo vuoto
       </button>
     </section>
 
@@ -51,8 +54,12 @@
       </button>
       <div id="mazzo-testa"></div>
       <div class="fila">
-        <button class="bottone" id="nuova-carta"><svg class="icona" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Carta</button>
-        <button class="bottone" id="incolla-carte"><svg class="icona" viewBox="0 0 24 24"><path d="M8 4h8v3H8zM6 6H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1M8 12h8M8 16h5"/></svg> Incolla lista</button>
+        <button class="bottone pieno" id="aggiungi-carte"><svg class="icona" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg> Aggiungi carte</button>
+        <button class="bottone" id="allena-mazzo"><svg class="icona" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Allenati</button>
+      </div>
+      <div class="fila piccoli">
+        <button class="bottone piccolo" id="nuova-carta"><svg class="icona" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Una carta a mano</button>
+        <button class="bottone piccolo" id="incolla-carte"><svg class="icona" viewBox="0 0 24 24"><path d="M8 4h8v3H8zM6 6H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1M8 12h8M8 16h5"/></svg> Incolla una lista</button>
       </div>
       <input class="campo cerca" id="cerca-carte" type="search" placeholder="Cerca tra le carte" aria-label="Cerca tra le carte" hidden>
       <ul class="elenco-carte" id="elenco-carte"></ul>
@@ -67,13 +74,15 @@
         <div class="avanzamento" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="100"><span id="barra-studio"></span></div>
         <span class="conta" id="conta-studio"></span>
       </div>
+      <p class="modo-studio"><span id="modo-studio"></span> <b class="tempo-studio" id="tempo-studio" hidden></b></p>
       <div class="tavolo">
         <div class="etichetta-swipe sinistra" aria-hidden="true">Difficile</div>
         <div class="etichetta-swipe destra" aria-hidden="true">Facile</div>
         <button class="carta-gira" id="carta" aria-live="polite">
-          <span class="faccia davanti"><small class="lato">Domanda</small><span class="testo" id="fronte"></span></span>
-          <span class="faccia dietro"><small class="lato">Risposta</small><span class="testo" id="retro"></span><span class="ricorda" id="ricorda-fronte"></span></span>
+          <span class="faccia davanti"><small class="lato" id="lato-fronte">Domanda</small><small class="argomento-tag" id="argomento-carta" hidden></small><span class="testo" id="fronte"></span></span>
+          <span class="faccia dietro"><small class="lato">Risposta</small><span class="testo" id="retro"></span><span class="nota-carta" id="nota-carta" hidden></span><span class="ricorda" id="ricorda-fronte"></span></span>
         </button>
+        <button class="tondo parla" id="parla-carta" aria-label="Leggi ad alta voce"><svg class="icona" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
       </div>
       <p class="suggerimento" id="suggerimento">Pensa alla risposta, poi tocca la carta per girarla</p>
       <div class="voti" id="voti" hidden>
@@ -89,6 +98,21 @@
       <div id="fine-contenuto"></div>
     </section>
 
+    <!-- CREA: le carte si scrivono da sole da foto, file, link o testo -->
+    <section class="vista" id="v-crea" data-titolo="Crea" hidden>
+      <div id="crea-contenuto"></div>
+    </section>
+
+    <!-- ALLENATI: tanti modi di ripassare e i programmi -->
+    <section class="vista" id="v-allenati" data-titolo="Allenati" hidden>
+      <div id="allenati-contenuto"></div>
+    </section>
+
+    <!-- GIOCO: quiz, scrivi, lampo, abbina, ascolta, prova -->
+    <section class="vista studio gioco" id="v-gioco" hidden>
+      <div id="gioco-contenuto"></div>
+    </section>
+
     <!-- PROGRESSI -->
     <section class="vista" id="v-progressi" data-titolo="Progressi" hidden>
       <div id="progressi-contenuto"></div>
@@ -96,6 +120,10 @@
 
     <!-- IMPOSTAZIONI -->
     <section class="vista" id="v-impostazioni" data-titolo="Impostazioni" hidden>
+      <div class="riquadro">
+        <h2 class="gesso">Cervello</h2>
+        <div id="cervello"></div>
+      </div>
       <div class="riquadro">
         <h2 class="gesso">Ripasso</h2>
         <label class="riga-campo" for="nuove-al-giorno">
@@ -119,14 +147,16 @@
         <p class="tenue">Cancella tutti i mazzi, le carte e i progressi da questo telefono.</p>
         <button class="bottone rosso" id="cancella-tutto">Cancella tutto</button>
       </div>
-      <p class="tenue centro piccolo">Flashcard · versione 1</p>
+      <p class="tenue centro piccolo">Flashcard · versione 2</p>
     </section>
   </main>
 
   <!-- La mensola della lavagna, con i tre gessetti per spostarsi -->
   <nav class="mensola" id="mensola" aria-label="Sezioni">
     <button data-vai="mazzi"><svg class="icona" viewBox="0 0 24 24"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></svg><span>Mazzi</span></button>
+    <button data-vai="allenati"><svg class="icona" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Allenati</span></button>
     <button data-vai="ripassa" class="grande"><svg class="icona" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></svg><span>Ripassa</span><i class="bollino" id="bollino" hidden></i></button>
+    <button data-vai="crea"><svg class="icona" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Crea</span><i class="bollino puntino" id="bollino-crea" hidden></i></button>
     <button data-vai="progressi"><svg class="icona" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progressi</span></button>
   </nav>
 
@@ -145,11 +175,16 @@
 
   <div class="avviso" id="avviso" role="status" aria-live="polite"></div>
 
-  <script src="dati.js?v=1"></script>
-  <script src="ripasso.js?v=1"></script>
-  <script src="mazzi.js?v=1"></script>
-  <script src="studio.js?v=1"></script>
-  <script src="progressi.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="dati.js?v=2"></script>
+  <script src="ripasso.js?v=2"></script>
+  <script src="zip.js?v=2"></script>
+  <script src="leggi.js?v=2"></script>
+  <script src="gemini.js?v=2"></script>
+  <script src="mazzi.js?v=2"></script>
+  <script src="studio.js?v=2"></script>
+  <script src="modi.js?v=2"></script>
+  <script src="crea.js?v=2"></script>
+  <script src="progressi.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

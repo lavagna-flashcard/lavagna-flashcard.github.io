@@ -23,8 +23,27 @@ function disegnaProgressi() {
       ${calendario()}
     </div>
     <div class="riquadro">${graficoRicordo()}</div>
-    <div class="riquadro">${statoCarte()}</div>`;
+    <div class="riquadro">${statoCarte()}</div>
+    ${boxRecord()}`;
   preparaTocchiGrafici();
+}
+
+/* ---------- I record dei giochi ---------- */
+function boxRecord() {
+  const r = D.record || {}, voci = [];
+  if (r.lampo) voci.push([String(r.lampo), "giuste in Lampo 60\""]);
+  if (r.abbina) voci.push([`${(r.abbina / 10).toFixed(1).replace(".", ",")} s`, "a coppia in Abbina"]);
+  Object.keys(r).filter((k) => k.startsWith("speedrun:")).forEach((k) => {
+    const id = k.slice(9), m = mazzo(id);
+    if (id === "tutti" || m) voci.push([tempo(r[k]), `Speedrun ${id === "tutti" ? "di tutto" : `«${esc(m.nome)}»`}`]);
+  });
+  Object.keys(r).filter((k) => k.startsWith("prova:")).forEach((k) => {
+    const id = k.slice(6), m = mazzo(id);
+    if (id === "tutti" || m) voci.push([testoVoto(r[k] / 2), `miglior voto nella prova ${id === "tutti" ? "su tutti i mazzi" : `di «${esc(m.nome)}»`}`]);
+  });
+  if (!voci.length) return "";
+  return `<div class="riquadro"><h2 class="gesso">I tuoi record</h2>
+    <ul class="record-lista">${voci.map(([v, t]) => `<li><b>${v}</b><small>${t}</small></li>`).join("")}</ul></div>`;
 }
 
 /* ---------- Calendario delle ultime 16 settimane ---------- */
@@ -46,7 +65,7 @@ function calendario() {
       const pos = `grid-column:${w + 2};grid-row:${i + 1}`;
       if (g > g0) { celle += `<span class="cella futuro" style="${pos}"></span>`; continue; }
       const n = D.giorni[g] ? D.giorni[g].tot : 0;
-      const testo = `${dataLunga(g)}: ${n ? `${n} ${n === 1 ? "risposta" : "risposte"}` : "nessun ripasso"}`;
+      const testo = `${dataLunga(g)}: ${n ? `${n} ${n === 1 ? "risposta" : "risposte"}` : "nessun ripasso"}${D.giorni[g] && D.giorni[g].pratica ? ` (${D.giorni[g].pratica} di allenamento)` : ""}`;
       celle += `<button class="cella l${livello(n)} ${g === g0 ? "oggi" : ""}" style="${pos}" data-info="${testo}" aria-label="${testo}"></button>`;
     }
   }
