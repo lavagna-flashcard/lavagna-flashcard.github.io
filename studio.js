@@ -35,6 +35,9 @@ function mostraCarta() {
   el.style.transform = "";
   $("#fronte").textContent = f.d;
   $("#retro").textContent = f.r;
+  $("#fronte").classList.toggle("lungo", f.d.length > 110);   // testi lunghi: scritta più piccola
+  $("#retro").classList.toggle("lungo", f.r.length > 110);
+  el.classList.toggle("alta", Math.max(f.d.length, f.r.length) > 180);
   $("#ricorda-fronte").textContent = f.d;
   $("#nota-carta").textContent = c.nota || "";
   $("#nota-carta").hidden = !c.nota || S.contrario;

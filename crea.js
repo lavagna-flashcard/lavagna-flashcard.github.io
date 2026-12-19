@@ -6,7 +6,7 @@ const BOZZA = "flashcard.bozza";
 let C = nuovoCrea();
 function nuovoCrea(dove = "nuovo") { return { fonti: [], richiesta: "", quante: "auto", dove, stato: "scegli", risultato: null, lavoro: null, errore: "", fontiPerse: false }; }
 
-const SUGGERIMENTI = ["Parole nuove con la traduzione", "Le date e gli eventi", "Le definizioni", "Domande come in una verifica", "Le formule", "Personaggi e opere"];
+const SUGGERIMENTI = ["Parole nuove con la traduzione", "Le date e gli eventi", "Le definizioni", "Domande come in una verifica", "Risposte brevi", "Risposte lunghe, da interrogazione", "Le formule", "Personaggi e opere"];
 const QUANTE = [["auto", "Decidi tu"], ["15", "15"], ["30", "30"], ["50", "50"], ["80", "80"]];
 const ICONE_FONTE = {
   foto: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -39,8 +39,17 @@ LINGUE STRANIERE: LA DIREZIONE DELLE CARTE
 
 COME È FATTA UNA BUONA CARTA
 - Una sola cosa da ricordare per carta.
-- Davanti: una domanda chiara e breve (al massimo 20 parole) che si capisce da sola, senza "secondo il testo" o "nel documento".
-- Dietro: la risposta più corta possibile (al massimo 25 parole). Niente domande sì/no, niente carte doppie.
+- Davanti: una domanda chiara e breve (al massimo 20 parole), che si capisce da sola, senza "secondo il testo" o "nel documento".
+- Niente domande sì/no, niente carte doppie.
+
+QUANTO È LUNGA LA RISPOSTA (dietro): decidila carta per carta, guardando cosa chiede la domanda
+- Chi, quando, dove, quanto, quale, una traduzione, una formula: solo il dato, da 1 a 8 parole. "Quando esce I Malavoglia?" → "Nel 1881."
+- Che cos'è, cosa significa, chi era: una frase completa, da 10 a 25 parole. "Che cos'è il ciclo dei Vinti?" → "Un progetto di cinque romanzi sugli sconfitti dalla lotta per il progresso; Verga ne completa solo due."
+- Perché, come, spiega, descrivi, che differenza c'è, che conseguenze ha: spiegazione vera, da 25 a 60 parole, in 2-3 frasi brevi, con i passaggi o le cause che servono per capire. Mai solo due parole.
+- Elenca, quali sono: tutti gli elementi, brevi, separati da punto e virgola.
+- La lunghezza serve a rispondere bene: non allungare un dato semplice e non tagliare una spiegazione. Se una spiegazione supera 60 parole, dividila in due carte.
+- Se il materiale lo permette, mescola i tipi di domanda: dati precisi, definizioni e qualche perché o come.
+- Se lo studente chiede una lunghezza (es. "risposte brevi", "risposte lunghe", "come all'interrogazione"), vale quella.
 - Scrivi in italiano, tranne le parole straniere da imparare.
 - "argomento": un'etichetta di 1-3 parole che raggruppa le carte simili (es. "Verbi irregolari", "Rivoluzione francese"). Usa poche etichette diverse.
 - "dubbio": solo se la carta potrebbe essere sbagliata (scritta illeggibile, foto sfocata, informazione incerta): il motivo in poche parole. Altrimenti non metterlo.

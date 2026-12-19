@@ -141,7 +141,7 @@ async function chiamaGemini({ parti, testo, sistema, quante = 0, strumenti = nul
       const esito = await gara(info.fila, {
         chiave, sistema, strumenti, lento, segnale, suOggetto, fase, scadenza,
         parti: [...parti, { text: testo + seguito }],
-        uscita: Math.min(32768, 4000 + (quante || 80) * 220),
+        uscita: Math.min(32768, 4000 + (quante || 80) * 300),
       });
       modello = modello || esito.modello;
       errore = null;

@@ -105,7 +105,12 @@ function iniziaOggiCome(k) {
 /* ---------- I giochi ---------- */
 function iniziaGioco(modo, carte, { dovute = [], titolo = "", chiave = "tutti", tutte = false } = {}) {
   fermaGioco();
-  const lista = mescola(carte);
+  let lista = mescola(carte);
+  // nei giochi a tempo le spiegazioni lunghe non si fa in tempo a leggerle: uso le carte brevi, se bastano
+  if (modo === "lampo" || modo === "abbina") {
+    const brevi = lista.filter((c) => c.retro.length <= 90 && c.fronte.length <= 140);
+    if (brevi.length >= 6) lista = brevi;
+  }
   G = {
     modo, titolo, chiave, contrario: A.contrario, dovute: new Set(dovute.map((c) => c.id)), registrate: new Set(),
     coda: [], i: 0, giuste: 0, sbagliate: [], risposte: 0, inizio: Date.now(), timer: null, token: {},
@@ -146,7 +151,7 @@ function testaGioco(pct, destra) {
     <p class="modo-studio">${[NOMI_GIOCO[G.modo], G.titolo, G.contrario ? "al contrario" : ""].filter(Boolean).join(" · ")}</p>`;
 }
 function cartaFerma(c, testo, lingua) {
-  return `<div class="tavolo basso"><div class="carta-ferma">${c.argomento ? `<small class="argomento-tag">${esc(c.argomento)}</small>` : ""}<span class="testo">${esc(testo)}</span></div>
+  return `<div class="tavolo basso"><div class="carta-ferma">${c.argomento ? `<small class="argomento-tag">${esc(c.argomento)}</small>` : ""}<span class="testo ${testo.length > 110 ? "lungo" : ""}">${esc(testo)}</span></div>
     <button class="tondo parla" data-gioco="parla" data-testo="${esc(testo)}" data-lingua="${lingua}" aria-label="Ascolta">${ICONA_PARLA}</button></div>`;
 }
 function cartaDiTurno() {
@@ -203,7 +208,7 @@ function domandaQuiz() {
   G.risposto = false;
   $("#gioco-contenuto").innerHTML = testaGioco((G.i / G.coda.length) * 100, `${G.i + 1}/${G.coda.length}`) +
     cartaFerma(c, f.d, f.ld) +
-    `<div class="opzioni">${G.opzioni.map((o, i) => `<button class="opzione" data-opzione="${i}"><i>${"ABCD"[i]}</i><span>${esc(o)}</span></button>`).join("")}</div>
+    `<div class="opzioni">${G.opzioni.map((o, i) => `<button class="opzione ${o.length > 110 ? "lunga" : ""}" data-opzione="${i}"><i>${"ABCD"[i]}</i><span>${esc(o)}</span></button>`).join("")}</div>
     <div id="dopo-risposta" class="dopo-risposta"></div>`;
 }
 function rispondiQuiz(i) {

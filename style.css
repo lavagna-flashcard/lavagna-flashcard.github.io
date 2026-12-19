@@ -718,3 +718,10 @@ body[data-vista="crea"] .avviso { bottom: calc(172px + var(--sicuro)); }
 .carte-vive { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
 .carte-vive .cartellino { display: block; }
 .lavoro .bottone[hidden] { display: none; }
+
+/* Risposte lunghe (spiegazioni): scritta più piccola, così ci stanno intere */
+.faccia .testo.lungo, .carta-ferma .testo.lungo { font-size: 1.05rem; font-weight: 600; line-height: 1.45; text-align: left; }
+.opzione.lunga { font-size: .88rem; line-height: 1.35; }
+.opzione.lunga span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.opzione.lunga.giusta span { -webkit-line-clamp: none; }   /* dopo la risposta la giusta si legge intera */
+.carta-gira.alta { aspect-ratio: auto; height: 52dvh; }   /* cartoncino più alto quando il testo è lungo */
