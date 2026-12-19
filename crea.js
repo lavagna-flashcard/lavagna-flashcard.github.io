@@ -8,7 +8,6 @@ function nuovoCrea(dove = "nuovo") { return { fonti: [], richiesta: "", quante: 
 
 const SUGGERIMENTI = ["Parole nuove con la traduzione", "Le date e gli eventi", "Le definizioni", "Domande come in una verifica", "Le formule", "Personaggi e opere"];
 const QUANTE = [["auto", "Decidi tu"], ["15", "15"], ["30", "30"], ["50", "50"], ["80", "80"]];
-const FRASI_LAVORO = ["Leggo con attenzione…", "Sottolineo le cose importanti…", "Scrivo le domande…", "Scrivo le risposte…", "Controllo che sia tutto giusto…", "Ancora un attimo…"];
 const ICONE_FONTE = {
   foto: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   pdf: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
@@ -44,32 +43,22 @@ COME È FATTA UNA BUONA CARTA
 - Dietro: la risposta più corta possibile (al massimo 25 parole). Niente domande sì/no, niente carte doppie.
 - Scrivi in italiano, tranne le parole straniere da imparare.
 - "argomento": un'etichetta di 1-3 parole che raggruppa le carte simili (es. "Verbi irregolari", "Rivoluzione francese"). Usa poche etichette diverse.
-- "dubbio": solo se la carta potrebbe essere sbagliata (scritta illeggibile, foto sfocata, informazione incerta): il motivo in poche parole. Altrimenti stringa vuota.
+- "dubbio": solo se la carta potrebbe essere sbagliata (scritta illeggibile, foto sfocata, informazione incerta): il motivo in poche parole. Altrimenti non metterlo.
 
 DUBBI SUL MAZZO
 - "dubbi": al massimo 3 domande davvero utili quando la richiesta è ambigua (direzione, livello, cosa includere). Ogni dubbio ha 2-4 opzioni brevi; la PRIMA opzione è quella che hai già applicato. Se è tutto chiaro, lista vuota.
 
 ALTRO
-- "capito": una frase (max 25 parole) rivolta allo studente col "tu" che dice cosa hai fatto. Esempio: "Ho preso le 30 parole del capitolo 3: davanti l'inglese, dietro l'italiano."
+- "capito": una frase (max 25 parole) rivolta allo studente col "tu" che dice cosa hai fatto. Esempio: "Ho preso le parole del capitolo 3: davanti l'inglese, dietro l'italiano."
 - "mazzo.nome": breve (max 40 caratteri), es. "Inglese – verbi irregolari". "mazzo.colore": uno tra bianco, giallo, rosa, azzurro, verde, arancio.
 - "lingue": i codici di 2 lettere della lingua davanti e dietro (it, en, fr, es, de, la...). Se le carte sono tutte in italiano: "it" e "it".
 
-FORMATO: rispondi solo con JSON così:
-{"capito":"...","mazzo":{"nome":"...","colore":"..."},"lingue":{"fronte":"en","retro":"it"},"dubbi":[{"tipo":"direzione","domanda":"...","opzioni":["...","..."]}],"carte":[{"fronte":"...","retro":"...","nota":"","argomento":"...","dubbio":""}]}`;
-
-const S_TESTO = { type: "STRING" };
-const SCHEMA_CARTE = {
-  type: "OBJECT",
-  properties: {
-    capito: S_TESTO,
-    mazzo: { type: "OBJECT", properties: { nome: S_TESTO, colore: S_TESTO }, required: ["nome"] },
-    lingue: { type: "OBJECT", properties: { fronte: S_TESTO, retro: S_TESTO } },
-    dubbi: { type: "ARRAY", items: { type: "OBJECT", properties: { tipo: S_TESTO, domanda: S_TESTO, opzioni: { type: "ARRAY", items: S_TESTO } }, required: ["domanda", "opzioni"] } },
-    carte: { type: "ARRAY", items: { type: "OBJECT", properties: { fronte: S_TESTO, retro: S_TESTO, nota: S_TESTO, argomento: S_TESTO, dubbio: S_TESTO }, required: ["fronte", "retro"] } },
-  },
-  required: ["capito", "mazzo", "carte"],
-  propertyOrdering: ["capito", "mazzo", "lingue", "dubbi", "carte"],
-};
+FORMATO: niente introduzioni e niente blocchi di codice. Scrivi un oggetto JSON per riga.
+Prima riga, la presentazione (in "capito" non dire il numero di carte):
+{"capito":"...","mazzo":{"nome":"...","colore":"..."},"lingue":{"fronte":"en","retro":"it"},"dubbi":[{"tipo":"direzione","domanda":"...","opzioni":["...","..."]}]}
+Poi una riga per ogni carta, fino all'ultima:
+{"fronte":"...","retro":"...","argomento":"..."}
+Aggiungi "nota" e "dubbio" alla carta solo quando servono.`;
 
 /* ---------- La bozza: le carte pronte restano anche se chiudi l'app ---------- */
 function salvaBozza() {
@@ -91,7 +80,7 @@ function apriCrea(idMazzo) {
 }
 
 /* ---------- Disegnare la schermata ---------- */
-let frasiTimer = null;
+let secondiTimer = null;
 function disegnaCrea() {
   const box = $("#crea-contenuto");
   if (!box) return;
@@ -165,9 +154,14 @@ function disegnaLavoro() {
       <p class="gesso fase" id="fase-lavoro" role="status">${esc(L.fase)}</p>
       <div class="avanzamento" ${L.parte === null ? "hidden" : ""} id="barra-lavoro-box"><span id="barra-lavoro" style="width:${Math.round((L.parte || 0) * 100)}%"></span></div>
       <p class="tenue piccolo" id="tempo-lavoro">${tempo(Date.now() - L.inizio)}</p>
-      <p class="tenue piccolo">Con documenti lunghi o video può volerci anche un minuto o due. Puoi usare il resto dell'app intanto.</p>
+      <ul class="carte-vive" id="carte-vive">${carteVive()}</ul>
+      <button class="bottone pieno" id="bastano" data-azione="bastano" ${L.carte.length ? "" : "hidden"}>Mi bastano queste</button>
       <button class="bottone" data-azione="annulla">Annulla</button>
     </div>`;
+}
+// Le ultime carte scritte, mentre arrivano
+function carteVive() {
+  return C.lavoro.carte.slice(-3).reverse().map((x) => `<li class="cartellino"><span class="f">${esc(x.fronte)}</span><span class="r">${esc(x.retro)}</span></li>`).join("");
 }
 function aggiornaLavoro() {
   const L = C.lavoro;
@@ -177,6 +171,9 @@ function aggiornaLavoro() {
   if (bb) bb.hidden = L.parte === null;
   if (b && L.parte !== null) b.style.width = Math.round(L.parte * 100) + "%";
   if (t) t.textContent = tempo(Date.now() - L.inizio);
+  const v = $("#carte-vive"), q = $("#bastano");
+  if (v && +v.dataset.n !== L.carte.length) { v.dataset.n = L.carte.length; v.innerHTML = carteVive(); }
+  if (q) q.hidden = !L.carte.length;
 }
 
 function contaArgomentiAnteprima(carte) {
@@ -485,25 +482,26 @@ async function creaCarte({ correzione = "" } = {}) {
   }
   const prima = C.stato;
   const controllo = new AbortController();
-  C.lavoro = { controllo, fase: "Comincio…", parte: null, inizio: Date.now() };
+  C.lavoro = { controllo, fase: "Comincio…", parte: null, inizio: Date.now(), carte: [], tieni: false };
   C.stato = "lavoro"; C.errore = "";
   disegnaCrea();
-  let n = 0, specifica = false;
-  const fase = (t, parte = null) => { if (!C.lavoro) return; specifica = true; C.lavoro.fase = t; C.lavoro.parte = parte; aggiornaLavoro(); };
-  clearInterval(frasiTimer);
-  frasiTimer = setInterval(() => {
-    if (!C.lavoro) return clearInterval(frasiTimer);
-    if (!specifica) { C.lavoro.fase = FRASI_LAVORO[Math.min(n++, FRASI_LAVORO.length - 1)]; C.lavoro.parte = null; }
-    aggiornaLavoro();
-  }, 4000);
+  const fase = (t, parte = null) => { if (!C.lavoro) return; C.lavoro.fase = t; C.lavoro.parte = parte; aggiornaLavoro(); };
+  clearInterval(secondiTimer);
+  secondiTimer = setInterval(aggiornaLavoro, 1000);
+  // se lo schermo si spegne il telefono può interrompere il collegamento: lo tengo acceso
+  let schermo = null;
+  try { if (navigator.wakeLock) schermo = await navigator.wakeLock.request("screen"); } catch { /* pazienza */ }
   try {
     const parti = await preparaParti(controllo.signal, fase);
-    parti.push({ text: testoRichiesta(correzione) });
-    specifica = false; C.lavoro.fase = FRASI_LAVORO[0]; C.lavoro.parte = null; aggiornaLavoro();
-    const strumenti = C.fonti.some((f) => f.tipo === "link") ? [{ urlContext: {} }] : null;
-    const extra = { thinkingConfig: { thinkingLevel: "low" } };
-    if (C.fonti.some((f) => f.tipo === "video" || f.tipo === "youtube")) extra.mediaResolution = "MEDIA_RESOLUTION_LOW";
-    const { dati, modello } = await chiamaGemini({ parti, sistema: ISTRUZIONI, schema: SCHEMA_CARTE, strumenti, extra, segnale: controllo.signal, fase });
+    const quante = +C.quante || 0;
+    fase(C.fonti.length ? "Google sta leggendo…" : "Google sta pensando alle carte…");
+    const { dati, modello } = await chiamaGemini({
+      parti, testo: testoRichiesta(correzione), sistema: ISTRUZIONI, quante, segnale: controllo.signal, fase,
+      strumenti: C.fonti.some((f) => f.tipo === "link") ? [{ urlContext: {} }] : null,
+      lento: C.fonti.some((f) => ["video", "youtube", "audio"].includes(f.tipo)),
+      tieni: () => !!(C.lavoro && C.lavoro.tieni),
+      suCarte: (carte) => { if (C.lavoro) { C.lavoro.carte = carte; fase(`Scrivo le carte: ${carte.length}${quante ? ` di ${Math.max(quante, carte.length)}` : ""}`, quante ? Math.min(1, carte.length / quante) : null); } },
+    });
     const r = risultatoDa(dati, modello);
     if (!r.carte.length) throw new ErroreIA("vuoto", "Non ho trovato niente da trasformare in carte. Prova a dire meglio cosa vuoi imparare.");
     C.risultato = r;
@@ -527,7 +525,8 @@ async function creaCarte({ correzione = "" } = {}) {
       }
     }
   }
-  clearInterval(frasiTimer);
+  clearInterval(secondiTimer);
+  if (schermo) schermo.release().catch(() => {});
   C.lavoro = null;
   if (vistaAttuale === "crea") disegnaCrea();
   else aggiornaBollino();
@@ -647,6 +646,7 @@ function preparaCrea() {
     else if (a === "link") chiediLink();
     else if (a === "incolla") incolla();
     else if (a === "testo") chiediTesto();
+    else if (a === "bastano" && C.lavoro) { C.lavoro.tieni = true; C.lavoro.controllo.abort(); }
     else if (a === "annulla" && C.lavoro) C.lavoro.controllo.abort();
     else if (a === "detta-richiesta") {
       const t = await detta(b, "it-IT");

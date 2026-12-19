@@ -1,7 +1,7 @@
-﻿/* Fa funzionare l'app senza internet e la apre subito.
+/* Fa funzionare l'app senza internet e la apre subito.
    IMPORTANTE: a ogni modifica dei file aumentare il numero di COPIA,
    altrimenti il telefono continua a usare la versione vecchia. */
-const COPIA = "flashcard-v3";
+const COPIA = "flashcard-v5";
 const CONDIVISI = "condivisi-flashcard";   // non comincia con "flashcard-": la pulizia non la tocca
 const FILE = [
   "./", "index.html", "style.css", "manifest.json", "icona-192.png", "icona-512.png", "icona-piena-512.png",
